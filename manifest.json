@@ -1,0 +1,9 @@
+{
+  "name": "Nikhil's Birthday Crawl",
+  "short_name": "Nikhil Crawl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040817",
+  "theme_color": "#00d5ff",
+  "icons": []
+}

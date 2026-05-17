@@ -1,42 +1,115 @@
-# Nikhil's Birthday Crawl
+# ESLintRC Library
 
-A mobile-first Next.js web app for Nikhil's birthday treasure hunt and pub golf crawl across Khar and Bandra West, watched over by Koki Chai.
+This repository contains the legacy ESLintRC configuration file format for ESLint. This package is not intended for use outside of the ESLint ecosystem. It is ESLint-specific and not intended for use in other programs.
 
-## What is built
+**Note:** This package is frozen except for critical bug fixes as ESLint moves to a new config system.
 
-- Team login with rotating pub routes, locked future locations, and editable team names.
-- Clue solving with time-decay points.
-- Pub details unlock only after the correct answer.
-- Pub golf rules, editable par/drinking rules, QR code support, WhatsApp proof checkbox, and challenge completion.
-- Master side-quest checklist with WhatsApp proof checkbox and admin approval.
-- Player screens show only that team's score, clue, and progress.
-- Hidden organizer dashboard with every team's current location, points, route progress, manual points, submissions, penalties, route skips, and ending the game.
-- Final awards screen: Best Team, Fastest Team, Most Creative, Most Unhinged, Pub Golf Champion.
-- Koki Chai mascot and a more mature midnight blue/gold birthday-crawl visual system.
+## Installation
 
-## Run locally
+You can install the package as follows:
 
-```bash
-npm install
-npm run dev
+```
+npm install @eslint/eslintrc --save-dev
+
+# or
+
+yarn add @eslint/eslintrc -D
 ```
 
-Then open `http://localhost:3000`.
+## Usage (ESM)
 
-Demo team codes:
+The primary class in this package is `FlatCompat`, which is a utility to translate ESLintRC-style configs into flat configs. Here's how you use it inside of your `eslint.config.js` file:
 
-- `BLUE28`
-- `GOLD28`
-- `PINK28`
+```js
+import { FlatCompat } from "@eslint/eslintrc";
+import js from "@eslint/js";
+import path from "path";
+import { fileURLToPath } from "url";
 
-Organizer PIN:
+// mimic CommonJS variables -- not needed if using CommonJS
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
-- `KOKI28`
+const compat = new FlatCompat({
+    baseDirectory: __dirname,                  // optional; default: process.cwd()
+    resolvePluginsRelativeTo: __dirname,       // optional
+    recommendedConfig: js.configs.recommended, // optional
+    allConfig: js.configs.all,                 // optional
+});
 
-If you already opened an older version in the browser, enter admin and click `Reset demo` once to load the updated starter team names and colors.
+export default [
 
-## Realtime production setup
+    // mimic ESLintRC-style extends
+    ...compat.extends("standard", "example"),
 
-The UI runs against a browser-local store when no environment keys are present, so the full game can be tested immediately. For production, create a Supabase project, run `supabase/schema.sql`, and create `.env.local` from `.env.example`. With those keys present, `lib/realtime.ts` reads/writes the shared `app_state` row and subscribes to Supabase Realtime updates.
+    // mimic environments
+    ...compat.env({
+        es2020: true,
+        node: true
+    }),
 
-The app now uses a simple `Sent on WhatsApp` confirmation instead of media uploads. If you later want uploads back, point proof files at the `proof_uploads` storage bucket.
+    // mimic plugins
+    ...compat.plugins("airbnb", "react"),
+
+    // translate an entire config
+    ...compat.config({
+        plugins: ["airbnb", "react"],
+        extends: "standard",
+        env: {
+            es2020: true,
+            node: true
+        },
+        rules: {
+            semi: "error"
+        }
+    })
+];
+```
+
+## Usage (CommonJS)
+
+Using `FlatCompat` in CommonJS files is similar to ESM, but you'll use `require()` and `module.exports` instead of `import` and `export`. Here's how you use it inside of your `eslint.config.js` CommonJS file:
+
+```js
+const { FlatCompat } = require("@eslint/eslintrc");
+const js = require("@eslint/js");
+
+const compat = new FlatCompat({
+    baseDirectory: __dirname,                  // optional; default: process.cwd()
+    resolvePluginsRelativeTo: __dirname,       // optional
+    recommendedConfig: js.configs.recommended, // optional
+    allConfig: js.configs.all,                 // optional
+});
+
+module.exports = [
+
+    // mimic ESLintRC-style extends
+    ...compat.extends("standard", "example"),
+
+    // mimic environments
+    ...compat.env({
+        es2020: true,
+        node: true
+    }),
+
+    // mimic plugins
+    ...compat.plugins("airbnb", "react"),
+
+    // translate an entire config
+    ...compat.config({
+        plugins: ["airbnb", "react"],
+        extends: "standard",
+        env: {
+            es2020: true,
+            node: true
+        },
+        rules: {
+            semi: "error"
+        }
+    })
+];
+```
+
+## License
+
+MIT License
